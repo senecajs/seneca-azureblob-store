@@ -5,18 +5,15 @@ const LOCAL = 'true' !== process.env.SENECA_TEST_LIVE_BLOB_STORE
 
 const Fs = require('fs')
 
+const Assert = require('node:assert/strict')
+const NodeTest = require('node:test')
+
 const Seneca = require('seneca')
 const Shared = require('@seneca/store-test')
 
-const Lab = require('@hapi/lab')
-const Code = require('@hapi/code')
-const lab = (exports.lab = Lab.script())
-const expect = Code.expect
+const { before, test } = NodeTest
 
 const local_blob_shared = require('./local_blob_shared')
-
-//const describe = lab.describe
-//const it = lab.it
 
 const deep = Seneca.util.deep
 
@@ -26,7 +23,7 @@ const test_opts = {
   name: 'blob-store',
 }
 
-lab.before(async function () {
+before(async function () {
   test_opts.options = {
     blob: {
       mode: 'local',
@@ -41,7 +38,7 @@ lab.before(async function () {
     .use('@seneca/entity', { mem_store: false })
 })
 
-lab.test('happy', async function () {
+test('happy', async function () {
   let s0 = Seneca({ legacy: false })
     .test()
     .use('@seneca/entity', { mem_store: false })
@@ -56,31 +53,7 @@ lab.test('happy', async function () {
   console.log(s0.version)
 })
 
-Shared.test.init(lab, test_opts)
-Shared.test.keyvalue(lab, test_opts)
-
-const local_opts = {
-  name: 'blob-store',
-  options: {
-    local: {
-      active: true,
-      folder: __dirname + '/blobfiles/data',
-      suffixMode: 'genid',
-    },
-    ...local_blob_shared,
-  },
-}
-
-lab.before(async function () {
-  local_opts.seneca = Seneca({ legacy: false })
-    .test()
-    .use('@seneca/entity', { mem_store: false })
-})
-
-Shared.test.init(lab, local_opts)
-Shared.test.keyvalue(lab, local_opts)
-
-lab.test('jsonl-blob', async function () {
+test('jsonl-blob', async function () {
   let options = Seneca.util.deep(test_opts.options, {
     ent: {
       '-/optent/color': { jsonl: 'parts' },
@@ -97,36 +70,28 @@ lab.test('jsonl-blob', async function () {
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 
-  expect(color0).includes({
-    parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
-  })
+  Assert.deepEqual(color0.parts, [{ val: 50 }, { val: 100 }, { val: 150 }])
 
   let color0r = await s0.entity('optent/color').load$(color0.id)
-  expect(color0r).includes({
-    id: color0.id,
-    parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
-  })
+  Assert.equal(color0r.id, color0.id)
+  Assert.deepEqual(color0r.parts, [{ val: 50 }, { val: 100 }, { val: 150 }])
 
   let color1 = await s0.entity('directive/color').save$({
     directive$: { jsonl$: 'parts' },
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 
-  expect(color1).includes({
-    parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
-  })
+  Assert.deepEqual(color1.parts, [{ val: 50 }, { val: 100 }, { val: 150 }])
 
   let color1r = await s0.entity('directive/color').load$({
     id: color1.id,
     jsonl$: 'parts',
   })
-  expect(color1r).includes({
-    id: color1.id,
-    parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
-  })
+  Assert.equal(color1r.id, color1.id)
+  Assert.deepEqual(color1r.parts, [{ val: 50 }, { val: 100 }, { val: 150 }])
 })
 
-lab.test('jsonl-blob-customid', async function () {
+test('jsonl-blob-customid', async function () {
   const s0 = makeSeneca(
     deep(test_opts.options, {
       folder: '',
@@ -140,15 +105,13 @@ lab.test('jsonl-blob-customid', async function () {
     id$: 'color2',
     parts: [{ val: 40 }, { val: 80 }, { val: 120 }],
   })
-  expect(color2.id).equal('color2')
+  Assert.equal(color2.id, 'color2')
   let color2r = await s0.entity('optent/color').load$(color2.id)
-  expect(color2r).includes({
-    id: color2.id,
-    parts: [{ val: 40 }, { val: 80 }, { val: 120 }],
-  })
+  Assert.equal(color2r.id, color2.id)
+  Assert.deepEqual(color2r.parts, [{ val: 40 }, { val: 80 }, { val: 120 }])
 })
 
-lab.test('jsonl-local-basic', async function () {
+test('jsonl-local-basic', async function () {
   let options = Seneca.util.deep(test_opts.options, {
     ent: {
       '-/optent/color': { jsonl: 'parts' },
@@ -170,36 +133,28 @@ lab.test('jsonl-local-basic', async function () {
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 
-  expect(color0).includes({
-    parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
-  })
+  Assert.deepEqual(color0.parts, [{ val: 50 }, { val: 100 }, { val: 150 }])
 
   let color0r = await s0.entity('optent/color').load$(color0.id)
-  expect(color0r).includes({
-    id: color0.id,
-    parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
-  })
+  Assert.equal(color0r.id, color0.id)
+  Assert.deepEqual(color0r.parts, [{ val: 50 }, { val: 100 }, { val: 150 }])
 
   let color1 = await s0.entity('directive/color').save$({
     directive$: { jsonl$: 'parts' },
     parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
   })
 
-  expect(color1).includes({
-    parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
-  })
+  Assert.deepEqual(color1.parts, [{ val: 50 }, { val: 100 }, { val: 150 }])
 
   let color1r = await s0.entity('directive/color').load$({
     id: color1.id,
     jsonl$: 'parts',
   })
-  expect(color1r).includes({
-    id: color1.id,
-    parts: [{ val: 50 }, { val: 100 }, { val: 150 }],
-  })
+  Assert.equal(color1r.id, color1.id)
+  Assert.deepEqual(color1r.parts, [{ val: 50 }, { val: 100 }, { val: 150 }])
 })
 
-lab.test('bin-blob-basic', async function () {
+test('bin-blob-basic', async function () {
   let options = Seneca.util.deep(test_opts.options, {
     ent: {
       '-/optent/planet': { bin: 'map' },
@@ -217,33 +172,25 @@ lab.test('bin-blob-basic', async function () {
     map: Buffer.from([1, 2, 3]),
   })
 
-  expect(planet0).includes({
-    map: Buffer.from([1, 2, 3]),
-  })
+  Assert.deepEqual(planet0.map, Buffer.from([1, 2, 3]))
 
   let planet0r = await s0.entity('optent/planet').load$(planet0.id)
-  expect(planet0r).includes({
-    id: planet0.id,
-    map: Buffer.from([1, 2, 3]),
-  })
+  Assert.equal(planet0r.id, planet0.id)
+  Assert.deepEqual(planet0r.map, Buffer.from([1, 2, 3]))
 
   let planet1 = await s0.entity('directive/planet').save$({
     directive$: { bin$: 'map' },
     map: Buffer.from([1, 2, 3]),
   })
 
-  expect(planet1).includes({
-    map: Buffer.from([1, 2, 3]),
-  })
+  Assert.deepEqual(planet1.map, Buffer.from([1, 2, 3]))
 
   let planet1r = await s0.entity('directive/planet').load$({
     id: planet1.id,
     bin$: 'map',
   })
-  expect(planet1r).includes({
-    id: planet1.id,
-    map: Buffer.from([1, 2, 3]),
-  })
+  Assert.equal(planet1r.id, planet1.id)
+  Assert.deepEqual(planet1r.map, Buffer.from([1, 2, 3]))
 
   const content = 'actual content'
   let foo0 = await s0
@@ -251,10 +198,10 @@ lab.test('bin-blob-basic', async function () {
     .save$({ bin$: 'content', content: () => content })
   foo0 = await s0.entity('directive/content').load$(foo0.id)
 
-  expect(foo0.content.toString('utf-8')).equal(content)
+  Assert.equal(foo0.content.toString('utf-8'), content)
 })
 
-lab.test('bin-local-basic', async function () {
+test('bin-local-basic', async function () {
   let options = Seneca.util.deep(test_opts.options, {
     ent: {
       '-/optent/planet': { bin: 'map' },
@@ -276,36 +223,28 @@ lab.test('bin-local-basic', async function () {
     map: Buffer.from([1, 2, 3]),
   })
 
-  expect(planet0).includes({
-    map: Buffer.from([1, 2, 3]),
-  })
+  Assert.deepEqual(planet0.map, Buffer.from([1, 2, 3]))
 
   let planet0r = await s0.entity('optent/planet').load$(planet0.id)
-  expect(planet0r).includes({
-    id: planet0.id,
-    map: Buffer.from([1, 2, 3]),
-  })
+  Assert.equal(planet0r.id, planet0.id)
+  Assert.deepEqual(planet0r.map, Buffer.from([1, 2, 3]))
 
   let planet1 = await s0.entity('directive/planet').save$({
     directive$: { bin$: 'map' },
     map: Buffer.from([1, 2, 3]),
   })
 
-  expect(planet1).includes({
-    map: Buffer.from([1, 2, 3]),
-  })
+  Assert.deepEqual(planet1.map, Buffer.from([1, 2, 3]))
 
   let planet1r = await s0.entity('directive/planet').load$({
     id: planet1.id,
     bin$: 'map',
   })
-  expect(planet1r).includes({
-    id: planet1.id,
-    map: Buffer.from([1, 2, 3]),
-  })
+  Assert.equal(planet1r.id, planet1.id)
+  Assert.deepEqual(planet1r.map, Buffer.from([1, 2, 3]))
 })
 
-lab.test('bin-local-customid', async function () {
+test('bin-local-customid', async function () {
   let s0 = makeSeneca(
     deep(test_opts.options, {
       folder: '',
@@ -325,17 +264,15 @@ lab.test('bin-local-customid', async function () {
     map: Buffer.from([1, 2, 3]),
   })
 
-  expect(planet0.id).equals('planet0')
+  Assert.equal(planet0.id, 'planet0')
 
   let planet0r = await s0.entity('optent/planet').load$(planet0.id)
-  expect(planet0r).includes({
-    id: planet0.id,
-    map: Buffer.from([1, 2, 3]),
-  })
+  Assert.equal(planet0r.id, planet0.id)
+  Assert.deepEqual(planet0r.map, Buffer.from([1, 2, 3]))
 })
 
 // Regression test for get:url not corrupting other tagged instances.
-lab.test('get-url-does-not-corrupt-other-tagged-instance', async function () {
+test('get-url-does-not-corrupt-other-tagged-instance', async function () {
   const blob = {
     mode: 'local',
     endpoint: 'http://127.0.0.1:10000/devstoreaccount1',
@@ -383,7 +320,7 @@ lab.test('get-url-does-not-corrupt-other-tagged-instance', async function () {
       expire: 600,
     }
   )
-  expect(urlRes.url).exists()
+  Assert.ok(urlRes.url != null)
 
   // Save an entity that belongs to instance B. Before the fix, this could
   // land in container A instead of container B.
@@ -392,16 +329,42 @@ lab.test('get-url-does-not-corrupt-other-tagged-instance', async function () {
     .data$({ content: Buffer.from('instance-b-content') })
     .save$({ id$: 'regress-test.bin' })
 
-  expect(saved.entity$).equal('-/regress/b')
+  Assert.equal(saved.entity$, '-/regress/b')
 
   const loadedB = await s0.entity('regress/b').load$('regress-test.bin')
-  expect(loadedB).exists()
-  expect(loadedB.content.toString('utf-8')).equal('instance-b-content')
+  Assert.ok(loadedB != null)
+  Assert.equal(loadedB.content.toString('utf-8'), 'instance-b-content')
 
   // Prove it did not (also) land in container A under instance A's own canon.
   const loadedA = await s0.entity('regress/a').load$('regress-test.bin')
-  expect(loadedA).not.exist()
+  Assert.ok(loadedA == null)
 })
+
+// The tests at the top level come first and the shared groups after
+// them, as lab ran the tests of a script before its describe blocks.
+Shared.test.init(NodeTest, test_opts)
+Shared.test.keyvalue(NodeTest, test_opts)
+
+const local_opts = {
+  name: 'blob-store',
+  options: {
+    local: {
+      active: true,
+      folder: __dirname + '/blobfiles/data',
+      suffixMode: 'genid',
+    },
+    ...local_blob_shared,
+  },
+}
+
+before(async function () {
+  local_opts.seneca = Seneca({ legacy: false })
+    .test()
+    .use('@seneca/entity', { mem_store: false })
+})
+
+Shared.test.init(NodeTest, local_opts)
+Shared.test.keyvalue(NodeTest, local_opts)
 
 function makeSeneca(blobopts) {
   return Seneca({ legacy: false })

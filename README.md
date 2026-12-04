@@ -71,6 +71,11 @@ npm run build
 npm run test
 ```
 
+The tests run on the Node.js test runner (`node --test`) with
+`node:assert/strict`, against the built `dist/`, and need Node.js 24 or
+later (`.nvmrc` selects 24). `npm test` fails below 50% line coverage of
+`src/`, measured through the source maps.
+
 ## Background
 
 Part of the [Senecajs org](https://github.com/senecajs/).

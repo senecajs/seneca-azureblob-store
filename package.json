@@ -8,8 +8,8 @@
   "scripts": {
     "watch": "tsc -w -d",
     "start-blob": "azurite-blob",
-    "test": "lab -l -v -P test -t 50 --sourcemaps --transform node_modules/lab-transform-typescript -I @@any-promise/REGISTRATION -r console -o stdout -r html -o test/coverage.html",
-    "coveralls": "lab -s -P test -r lcov | coveralls",
+    "test": "node --enable-source-maps --test --test-timeout=11111 --experimental-test-coverage --test-coverage-include=\"dist/**\" --test-coverage-include=\"src/**\" --test-coverage-lines=50 \"test/*.test.js\"",
+    "coveralls": "node --enable-source-maps --test --test-timeout=11111 --experimental-test-coverage --test-coverage-include=\"dist/**\" --test-coverage-include=\"src/**\" --test-reporter=lcov \"test/*.test.js\" | coveralls",
     "prettier": "prettier --write --no-semi --single-quote src/*.ts test/*.js",
     "build": "tsc -d",
     "prepublishOnly": "npm run build",
@@ -45,14 +45,11 @@
   "devDependencies": {
     "@azure/identity": ">=4.9.1",
     "@azure/storage-blob": "^12.17.0",
-    "@hapi/code": "^9.0.1",
-    "@hapi/lab": "^25.0.1",
     "@seneca/entity": "^29.0.0",
     "@seneca/store-test": "^7.0.0",
     "@types/node": "^24.0.0",
     "azurite": "^3.27.0",
     "coveralls": "^3.1.1",
-    "lab-transform-typescript": "^3.0.1",
     "prettier": "^2.7.1",
     "seneca": "^4.0.0",
     "typescript": "^5.9.3"
