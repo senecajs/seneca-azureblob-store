@@ -33,4 +33,11 @@
   `package-lock.json` and the generated `test/coverage.html` are no
   longer committed. The live Azure mode
   (`SENECA_TEST_LIVE_BLOB_STORE=true`) was not tested on Seneca 4.
+* Tests run on the Node.js test runner (`node --test`) with
+  `node:assert/strict`. `@hapi/lab`, `@hapi/code` and
+  `lab-transform-typescript` are removed from the development
+  dependencies. The 18 tests are the same; the tests at the top level of
+  the file come first, as lab ran them. `npm test` keeps the 50% line
+  coverage threshold, now of `src/` through the source maps of `dist/`.
+  The repository has an `.nvmrc` that selects Node.js 24.
 
